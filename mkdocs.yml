@@ -1,0 +1,66 @@
+site_name: AgntSpark Documentation
+site_description: Cloud-native AI Agent hosting platform — deploy, manage, and scale autonomous agents
+site_url: https://docs.agntspark.com
+repo_url: https://github.com/AgntSpark1/agntspark-docs
+repo_name: AgntSpark1/agntspark-docs
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/images/logo.svg
+  favicon: assets/images/favicon.ico
+  palette:
+    - scheme: default
+      primary: deep purple
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: deep purple
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Quick Start: getting-started/quick-start.md
+    - Installation: getting-started/installation.md
+    - Your First Agent: getting-started/first-agent.md
+  - Guides:
+    - Deploying Agents: guides/deploying.md
+    - Multi-Agent Pipelines: guides/multi-agent.md
+    - Custom Tools: guides/custom-tools.md
+    - Auto-Scaling: guides/auto-scaling.md
+    - Monitoring & Observability: guides/monitoring.md
+  - API Reference:
+    - Core API: api/core.md
+    - SDK Reference: api/sdk.md
+    - REST Endpoints: api/rest.md
+  - Architecture:
+    - Overview: architecture/overview.md
+    - Control Plane: architecture/control-plane.md
+    - Agent Runtime: architecture/runtime.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
