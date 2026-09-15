@@ -16,6 +16,10 @@ Anthropic, `gemini-*` is Google, anything else is OpenAI.
 Every template serves the [runtime contract](../reference/runtime-contract.md):
 `POST /invoke`, `GET /health`, and `GET /`, which lists the agent's tools.
 
+New agents are private: the response to creating one includes
+`access_key`, the agent's first key. Send it as
+`Authorization: Bearer agk_…` when calling the agent.
+
 ## Customer Support
 
 Answers from a knowledge base, notices when a customer is upset, and opens

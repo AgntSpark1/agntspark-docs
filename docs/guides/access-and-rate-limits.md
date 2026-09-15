@@ -7,8 +7,8 @@ model provider's credits. Two controls decide who gets through.
 
 | Access | Who can call the URL |
 |---|---|
-| `public` (default) | Anyone with the URL. |
-| `private` | Only requests with `Authorization: Bearer agk_…`, where the key is one of this agent's access keys. |
+| `private` (default) | Only requests with `Authorization: Bearer agk_…`, where the key is one of this agent's access keys. |
+| `public` | Anyone with the URL. |
 
 Don't rely on the URL staying secret. Each agent's hostname appears in public
 certificate transparency logs as soon as its certificate is issued, and
@@ -18,12 +18,15 @@ want public.
 
 ### In the console
 
-1. Open the agent and find **Access**.
-2. Enter a label (e.g. `website`) and click **New key**. Copy the key; it's
-   only shown once.
-3. Switch **Access** to **Private**.
+New agents are private, and creating one shows its first key (labelled
+`default`) once. Afterwards, open the agent and find **Access** to:
 
-Create the key first: a private agent with no keys refuses every request.
+- create another key: enter a label (e.g. `website`) and click **New key**,
+  then copy it, since it's only shown once;
+- revoke a key with its trash icon;
+- switch the agent between **Private** and **Public**.
+
+A private agent whose keys have all been revoked refuses every request.
 
 ### With the API
 
@@ -40,8 +43,9 @@ curl -X PATCH https://agntapi.agntspark.com/v1/agents/agt_… \
   -d '{"access": "private"}'
 ```
 
-You can also create an agent as private: `"access": "private"` in
-`POST /v1/agents`.
+`POST /v1/agents` creates private agents unless you send
+`"access": "public"`. The response's `access_key` holds the new agent's
+first key; it's the only time that key is returned.
 
 ### Calling a private agent
 
@@ -78,7 +82,7 @@ Two limits apply to every agent URL, public or private.
 | Limit | Default | What happens past it |
 |---|---|---|
 | **Per caller**: requests per minute from one IP address | 120, or the agent's `rate_limit_rpm` | `429` with `Retry-After` |
-| **Per agent**: requests per minute across all callers | Set by your plan (free: 600, pro: 6,000) | `429` with `Retry-After` |
+| **Per agent**: requests per minute across all callers | Set by your plan (free: 300, pro: 3,000) | `429` with `Retry-After` |
 
 Limits are counted in fixed one-minute windows. The per-caller limit is
 checked before the access key, so unauthorized callers can't use up your

@@ -9,7 +9,7 @@ JSON.
 ## Errors
 
 ```json
-{"code": "QUOTA_EXCEEDED", "message": "The free plan allows 4 running replicas; this would use 5.", "details": {…}}
+{"code": "QUOTA_EXCEEDED", "message": "The free plan allows 3 running replicas; this would use 4.", "details": {…}}
 ```
 
 | Status | Typical `code` |
@@ -39,6 +39,7 @@ JSON.
   "url": "https://support-k3v9qa.run.agntspark.com",
   "access": "private",
   "rate_limit_rpm": null,
+  "access_key": null,
   "replicas": 1,
   "deploy": {
     "image": "agntspark/template-customer-support:latest",
@@ -72,7 +73,7 @@ Create an agent, and deploy it if `deploy` is given.
 | `model` | string | `gpt-4o` | Also selects the provider. |
 | `api_key` | string | — | Your model provider key; stored encrypted. |
 | `system_prompt` | string | — | Up to 32,000 characters. Replaces a template's prompt. |
-| `access` | `public` \| `private` | `public` | |
+| `access` | `public` \| `private` | `private` | |
 | `deploy` | object | — | See below. |
 | `tags` | string[] | `[]` | |
 | `metadata` | object | `{}` | String values. |
@@ -90,7 +91,9 @@ Create an agent, and deploy it if `deploy` is given.
 | `auto_scale` | bool | `false` | |
 | `min_replicas` / `max_replicas` | int | `1` / `10` | |
 
-Returns `201` with the agent.
+Returns `201` with the agent. For a private agent, `access_key` holds its
+first access key (label `default`). It isn't returned anywhere else, so
+store it; in every other response `access_key` is `null`.
 
 ### `GET /agents`
 
@@ -189,8 +192,8 @@ Revokes the key immediately. Returns `204`.
   "plan": "free",
   "exempt": false,
   "limits": {
-    "max_agents": 5, "max_replicas": 4, "max_vcpu": 2.0, "max_memory_mb": 2048,
-    "max_replica_cpu": 1.0, "max_replica_memory_mb": 1024, "max_agent_rpm": 600
+    "max_agents": 3, "max_replicas": 3, "max_vcpu": 3.0, "max_memory_mb": 1536,
+    "max_replica_cpu": 1.0, "max_replica_memory_mb": 1024, "max_agent_rpm": 300
   },
   "usage": {"agents": 2, "replicas": 2, "vcpu": 1.5, "memory_mb": 1024},
   "period": {

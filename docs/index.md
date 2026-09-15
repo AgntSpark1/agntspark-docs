@@ -5,6 +5,7 @@ image, and each agent gets its own HTTPS endpoint:
 
 ```bash
 curl -X POST https://support-k3v9qa.run.agntspark.com/invoke \
+  -H "Authorization: Bearer agk_…" \
   -H 'content-type: application/json' \
   -d '{"input": "How do I reset my password?"}'
 ```
@@ -25,9 +26,9 @@ curl -X POST https://support-k3v9qa.run.agntspark.com/invoke \
   stored encrypted and passed only to your agent.
 - **Your own images**: anything that serves the
   [runtime contract](reference/runtime-contract.md) on its port.
-- **Access control**: make an agent private so it only answers callers with
-  one of its [access keys](guides/access-and-rate-limits.md), and limit how
-  fast one caller can call it.
+- **Private by default**: an agent only answers callers with one of its
+  [access keys](guides/access-and-rate-limits.md), and you choose how fast
+  one caller may call it.
 - **Replicas and auto-scaling** within your plan's
   [quotas](reference/plans-and-usage.md).
 - **Logs and live CPU/memory** in the console and over the API.

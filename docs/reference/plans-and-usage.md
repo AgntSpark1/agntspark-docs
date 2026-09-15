@@ -9,15 +9,23 @@ what you use.
 
 ## Limits
 
-| Limit | Free | Pro |
+| | Free | Pro |
 |---|---|---|
-| Agents | 5 | 50 |
-| Running replicas, all agents | 4 | 50 |
-| vCPU across running replicas | 2 | 16 |
-| Memory across running replicas | 2 GB | 32 GB |
-| vCPU per replica | 1 | 4 |
-| Memory per replica | 1 GB | 8 GB |
-| Requests per minute per agent URL | 600 | 6,000 |
+| **Price** | $0 | $29 per month |
+| Agents | 3 | 20 |
+| Running replicas, all agents | 3 | 20 |
+| vCPU across running replicas | 3 | 16 |
+| Memory across running replicas | 1.5 GB | 8 GB |
+| vCPU per replica | 1 | 2 |
+| Memory per replica | 1 GB | 4 GB |
+| Requests per minute per agent URL | 300 | 3,000 |
+
+Prices are in US dollars, billed monthly, plus any applicable tax. You bring
+your own model provider key, so model usage is billed by your provider, not
+by AgntSpark.
+
+CPU limits cap how much CPU your replicas may use; memory limits are hard,
+and a replica that exceeds its memory is restarted.
 
 Your current plan, limits and usage are on the console dashboard and at
 [`GET /v1/account/usage`](rest-api.md#get-accountusage).
@@ -57,5 +65,7 @@ quickly. A private agent only counts requests that carry one of its keys.
 
 ## Changing plans
 
-Upgrading to Pro is under **Settings → Plan & Billing** when billing is
-enabled for your account.
+Upgrade under **Settings → Plan & Billing**; payment is handled by Stripe.
+Manage your card, invoices and cancellation from the same page. A
+cancellation takes effect at the end of the billing period, after which the
+account returns to the free plan's limits.

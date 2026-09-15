@@ -128,6 +128,7 @@ Your model key is kept.
 
 | Symptom | Check |
 |---|---|
+| URL returns plain-text `401` | The agent is private: send `Authorization: Bearer agk_…`. |
 | Status `failed` | The agent's `error` field: usually the image couldn't be pulled. |
 | URL returns `503 This agent is not running.` | No replica is up. Look at the logs, then redeploy. |
 | URL returns `502` | Your process isn't listening on `deploy.port`, or crashed. |
