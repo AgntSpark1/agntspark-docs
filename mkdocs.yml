@@ -1,5 +1,5 @@
 site_name: AgntSpark Documentation
-site_description: Cloud-native AI Agent hosting platform — deploy, manage, and scale autonomous agents
+site_description: Host AI agents with their own HTTPS endpoint — deploy a template or your own image
 site_url: https://docs.agntspark.com
 repo_url: https://github.com/AgntSpark1/agntspark-docs
 repo_name: AgntSpark1/agntspark-docs
@@ -7,8 +7,6 @@ edit_uri: edit/main/docs/
 
 theme:
   name: material
-  logo: assets/images/logo.svg
-  favicon: assets/images/favicon.ico
   palette:
     - scheme: default
       primary: deep purple
@@ -23,34 +21,27 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.expand
     - search.suggest
     - search.highlight
     - content.code.copy
-    - content.code.annotate
 
 nav:
   - Home: index.md
   - Getting Started:
     - Quick Start: getting-started/quick-start.md
-    - Installation: getting-started/installation.md
-    - Your First Agent: getting-started/first-agent.md
+    - API Keys, SDK and CLI: getting-started/api-keys-and-sdk.md
   - Guides:
-    - Deploying Agents: guides/deploying.md
-    - Multi-Agent Pipelines: guides/multi-agent.md
-    - Custom Tools: guides/custom-tools.md
-    - Auto-Scaling: guides/auto-scaling.md
-    - Monitoring & Observability: guides/monitoring.md
-  - API Reference:
-    - Core API: api/core.md
-    - SDK Reference: api/sdk.md
-    - REST Endpoints: api/rest.md
-  - Architecture:
-    - Overview: architecture/overview.md
-    - Control Plane: architecture/control-plane.md
-    - Agent Runtime: architecture/runtime.md
+    - Official Templates: guides/templates.md
+    - Deploy Your Own Image: guides/custom-image.md
+    - Access Keys and Rate Limits: guides/access-and-rate-limits.md
+    - Scaling: guides/scaling.md
+  - Reference:
+    - Runtime Contract v1: reference/runtime-contract.md
+    - REST API: reference/rest-api.md
+    - Plans, Quotas and Usage: reference/plans-and-usage.md
+  - Architecture: architecture/overview.md
 
 markdown_extensions:
   - pymdownx.highlight:
@@ -62,5 +53,6 @@ markdown_extensions:
   - pymdownx.details
   - attr_list
   - md_in_html
+  - tables
   - toc:
       permalink: true

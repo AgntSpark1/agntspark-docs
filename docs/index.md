@@ -1,58 +1,49 @@
 # AgntSpark
 
-> Deploy & Scale Autonomous AI Agents in the Cloud
-
-AgntSpark is a cloud-native platform for hosting, managing, and scaling autonomous AI agents. From simple task bots to complex multi-agent systems — all on enterprise-grade infrastructure.
-
-## Why AgntSpark?
-
-- **One-Click Deploy** — Push code, we handle the rest
-- **Auto-Scaling** — Horizontal scaling based on demand
-- **Secure by Default** — Isolated execution, encrypted secrets
-- **Full Observability** — Metrics, tracing, structured logging
-- **Multi-Framework** — LangChain, AutoGen, CrewAI, custom Python
-
-## Quick Start
+AgntSpark hosts AI agents. Deploy an official template or your own container
+image, and each agent gets its own HTTPS endpoint:
 
 ```bash
-pip install agntspark
-
-# Initialize a new agent project
-agntspark init --template customer-support my-agent
-
-# Deploy to the cloud
-cd my-agent && agntspark deploy
+curl -X POST https://support-k3v9qa.run.agntspark.com/invoke \
+  -H 'content-type: application/json' \
+  -d '{"input": "How do I reset my password?"}'
 ```
 
-## Architecture
+!!! note "Private alpha"
+    AgntSpark is in an invite-only alpha. You need an invite code to create an
+    account. Plan limits and features may change before general availability.
 
-```
-┌──────────────────────────────────────────────┐
-│            AgntSpark Control Plane            │
-│  ┌─────────┐  ┌──────────┐  ┌─────────────┐  │
-│  │ API GW  │  │ Scheduler│  │ Auto-Scaler │  │
-│  └────┬────┘  └────┬─────┘  └──────┬──────┘  │
-│  ┌────▼────────────▼───────────────▼──────┐  │
-│  │        Kubernetes Control Plane        │  │
-│  │  ┌──────┐ ┌──────┐ ┌──────┐          │  │
-│  │  │AgentA│ │AgentB│ │AgentC│ ...      │  │
-│  │  └──┬───┘ └──┬───┘ └──┬───┘          │  │
-│  └─────┼────────┼────────┼────────────────┘  │
-└────────┼────────┼────────┼────────────────────┘
-         │        │        │
-  ┌──────▼──┐┌───▼────┐┌──▼─────┐
-  │ LLM APIs││Vector ││ Object │
-  │(OpenAI) ││ Store ││Storage │
-  └─────────┘└────────┘└────────┘
-```
+## What you get
 
-## Resources
+- **An HTTPS URL per agent**: `https://<name>-<random>.run.agntspark.com`,
+  with a certificate issued automatically.
+- **Templates that work out of the box**: a
+  [customer support agent](guides/templates.md#customer-support) and a
+  [code reviewer](guides/templates.md#code-reviewer), running on the
+  platform's agent runtime.
+- **Bring your own model key**: OpenAI, Anthropic or Google. Your key is
+  stored encrypted and passed only to your agent.
+- **Your own images**: anything that serves the
+  [runtime contract](reference/runtime-contract.md) on its port.
+- **Access control**: make an agent private so it only answers callers with
+  one of its [access keys](guides/access-and-rate-limits.md), and limit how
+  fast one caller can call it.
+- **Replicas and auto-scaling** within your plan's
+  [quotas](reference/plans-and-usage.md).
+- **Logs and live CPU/memory** in the console and over the API.
 
-- [Quick Start Guide](getting-started/quick-start.md)
-- [API Reference](api/core.md)
-- [Architecture Overview](architecture/overview.md)
-- [GitHub](https://github.com/AgntSpark1)
+## Where to start
 
-## License
+| I want to… | Read |
+|---|---|
+| Deploy my first agent in the console | [Quick Start](getting-started/quick-start.md) |
+| Automate deploys from code or CI | [API Keys, SDK and CLI](getting-started/api-keys-and-sdk.md) |
+| Run my own agent code | [Deploy Your Own Image](guides/custom-image.md) |
+| Stop strangers from using my agent | [Access Keys and Rate Limits](guides/access-and-rate-limits.md) |
+| Look up an endpoint | [REST API](reference/rest-api.md) |
 
-MIT — © 2026 AgntSpark LLC
+## Links
+
+- Console: [agntapi.agntspark.com](https://agntapi.agntspark.com)
+- API base URL: `https://agntapi.agntspark.com/v1`
+- Source: [github.com/AgntSpark1](https://github.com/AgntSpark1)

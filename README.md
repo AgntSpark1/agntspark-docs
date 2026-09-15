@@ -1,41 +1,31 @@
 # AgntSpark Documentation
 
-Complete documentation for the AgntSpark AI Agent hosting platform.
+User documentation for the AgntSpark AI agent hosting platform: getting
+started, guides, the runtime contract, the REST API, plans and architecture.
 
-## Overview
+Everything here describes what the platform does today. When a feature
+changes in `agntspark-gateway`, `agntspark-core`, `agntspark-sdk` or
+`agntspark-templates`, update the matching page.
 
-AgntSpark is a cloud-native platform for deploying, managing, and scaling autonomous AI agents. This documentation covers:
+The site is intended for `docs.agntspark.com` but isn't published yet.
 
-- Getting started guides
-- API reference (Core + SDK)
-- Architecture and design decisions
-- Deployment and operations
-- Template usage
-
-## Documentation Site
-
-Live documentation: [docs.agntspark.com](https://docs.agntspark.com)
-
-Built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
-
-## Local Development
+## Local development
 
 ```bash
 pip install mkdocs mkdocs-material
-mkdocs serve
-# Open http://localhost:8000
+mkdocs serve        # http://localhost:8000
+mkdocs build --strict
 ```
 
 ## Structure
 
 ```
 docs/
-├── index.md              # Home page
-├── getting-started/      # Quick start, installation, first agent
-├── guides/               # How-to guides
-├── api/                  # API reference
-├── architecture/         # Architecture docs
-└── assets/               # Images and diagrams
+├── index.md
+├── getting-started/   # quick start; API keys, SDK and CLI
+├── guides/            # templates, custom images, access keys, scaling
+├── reference/         # runtime contract, REST API, plans and usage
+└── architecture/      # how the platform runs
 ```
 
 ## License
