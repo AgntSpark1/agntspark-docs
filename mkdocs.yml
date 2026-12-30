@@ -32,6 +32,14 @@ nav:
   - Getting Started:
     - Quick Start: getting-started/quick-start.md
     - API Keys, SDK and CLI: getting-started/api-keys-and-sdk.md
+    - Console: getting-started/console.md
+  - Platform:
+    - Agent Hosting: platform/agent-hosting.md
+    - Agent Runtime: platform/agent-runtime.md
+    - Models and BYOK: platform/models-and-byok.md
+    - Tools and Automation: platform/tools-and-automation.md
+    - Memory and Context: platform/memory.md
+    - Security and Isolation: platform/security.md
   - Guides:
     - Official Templates: guides/templates.md
     - Deploy Your Own Image: guides/custom-image.md
@@ -40,8 +48,10 @@ nav:
   - Reference:
     - Runtime Contract v1: reference/runtime-contract.md
     - REST API: reference/rest-api.md
-    - Plans, Quotas and Usage: reference/plans-and-usage.md
-  - Architecture: architecture/overview.md
+    - Plans, Quotas and Billing: reference/plans-and-usage.md
+  - Architecture:
+    - Overview: architecture/overview.md
+    - Capability Matrix: architecture/capability-matrix.md
 
 markdown_extensions:
   - pymdownx.highlight:

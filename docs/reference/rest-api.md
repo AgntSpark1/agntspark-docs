@@ -2,9 +2,12 @@
 
 Base URL: `https://agntapi.agntspark.com/v1`
 
-Authenticate with `Authorization: Bearer <token>`, where the token is an API
-key (`agnt_…`) or a console session token. Request and response bodies are
-JSON.
+Authenticate with `Authorization: Bearer <token>`, where the token is an
+API key (`agnt_…`) or a console session token. Request and response
+bodies are JSON.
+
+This page documents the public `/v1` API. Internal ingress routes used
+by Caddy are not part of the public API.
 
 ## Errors
 
@@ -60,8 +63,15 @@ JSON.
 }
 ```
 
-`status` is one of `pending`, `starting`, `running`, `scaling`, `stopped`,
-`failed`, `crashed`. Secret environment values are always returned as `***`.
+`status` is one of `pending`, `building`, `starting`, `running`,
+`scaling`, `stopping`, `stopped`, `failed`, `crashed`. Secret environment
+values are always returned as `***`.
+
+`runtime` and `framework` are stored labels. They do not change the
+container image. `gpu`, `disk_gb`, `command`, `args` and
+`health_check_path` may appear on `deploy` and are not applied at start.
+`min_replicas` and `max_replicas` are stored; auto-scale uses
+platform-wide bounds instead. See [Agent Hosting](../platform/agent-hosting.md).
 
 ### `POST /agents`
 
@@ -70,10 +80,12 @@ Create an agent, and deploy it if `deploy` is given.
 | Field | Type | Default | |
 |---|---|---|---|
 | `name` | string | — | Required, 1–128 characters. |
-| `model` | string | `gpt-4o` | Also selects the provider. |
+| `model` | string | `gpt-4o` | Also selects the provider. Overrides a template default via `LLM_MODEL`. |
 | `api_key` | string | — | Your model provider key; stored encrypted. |
 | `system_prompt` | string | — | Up to 32,000 characters. Replaces a template's prompt. |
 | `access` | `public` \| `private` | `private` | |
+| `runtime` | string | `python3.12` | Stored only. |
+| `framework` | string | `custom` | Stored only. |
 | `deploy` | object | — | See below. |
 | `tags` | string[] | `[]` | |
 | `metadata` | object | `{}` | String values. |
@@ -82,18 +94,21 @@ Create an agent, and deploy it if `deploy` is given.
 
 | Field | Type | Default | |
 |---|---|---|---|
-| `image` | string | platform runtime | Public image to run. |
-| `port` | int | `8080` | Port your container listens on. |
-| `replicas` | int | `1` | |
+| `image` | string | platform runtime | Image to run. |
+| `build_path` | string | — | Not supported. Returns `501`. |
+| `port` | int | `8080` | Port ingress proxies to on the container IP. |
+| `replicas` | int | `1` | 1–100, also limited by plan quota. |
 | `resources.cpu` | number | `1.0` | vCPUs per replica. |
 | `resources.memory_mb` | int | `512` | Memory per replica. |
 | `env` | `{key, value, secret}`[] | `[]` | |
-| `auto_scale` | bool | `false` | |
-| `min_replicas` / `max_replicas` | int | `1` / `10` | |
+| `auto_scale` | bool | `false` | Opt in to CPU-threshold auto-scale. |
+| `min_replicas` / `max_replicas` | int | `1` / `10` | Stored; not applied by the runtime. |
 
 Returns `201` with the agent. For a private agent, `access_key` holds its
 first access key (label `default`). It isn't returned anywhere else, so
 store it; in every other response `access_key` is `null`.
+
+Write operations require the `developer` role.
 
 ### `GET /agents`
 
@@ -110,7 +125,8 @@ One agent.
 
 ### `PATCH /agents/{id}`
 
-Change access settings. Omitted fields stay as they are.
+Change access settings. Omitted fields stay as they are. Model, prompt
+and BYOK key cannot be changed here.
 
 ```json
 {"access": "private", "rate_limit_rpm": 30}
@@ -120,8 +136,14 @@ Change access settings. Omitted fields stay as they are.
 
 ### `POST /agents/{id}/deploy`
 
-Redeploy, optionally with a new `deploy` object as the body. The model key is
-kept unless the new `env` sets it.
+Redeploy, optionally with a new `deploy` object as the body. The model
+key is kept unless the new `env` sets it.
+
+The runtime does not stop existing containers before creating
+`agntspark-<agent_id>-<index>`. Redeploying a still-running agent can
+fail on a name collision. See [Agent Hosting](../platform/agent-hosting.md#redeploy).
+
+There is no stop or restart endpoint.
 
 ### `POST /agents/{id}/scale`
 
@@ -130,11 +152,12 @@ kept unless the new `env` sets it.
 ```
 
 Returns `{"agent_id", "previous_replicas", "current_replicas", "direction", "status"}`.
+Scaling down will not go below 1 replica.
 
 ### `DELETE /agents/{id}`
 
-Stops the agent's containers and deletes it, with its access keys. Returns
-`204`.
+Stops the agent's containers and deletes it, with its access keys.
+Returns `204`.
 
 ### `GET /agents/{id}/logs`
 
@@ -145,7 +168,12 @@ Recent container output. Query: `limit` (1–1000, default 100), `level`,
 {"logs": [{"agent_id", "replica_id", "timestamp", "level", "message", "source": "stdout"}], "total": 42}
 ```
 
-`GET /agents/{id}/logs/stream` streams the same as server-sent events.
+Every line is labelled `level: "INFO"`. There is no persistent log
+store. `has_next` is always false.
+
+`GET /agents/{id}/logs/stream` streams the same as server-sent events
+(`event: log`, plus `heartbeat`). The console does not use this stream;
+it polls `GET /logs`.
 
 ### `GET /agents/{id}/metrics`
 
@@ -155,9 +183,11 @@ Live CPU and memory, averaged across replicas:
 {"agent_id": "agt_…", "timestamp": "…", "cpu_percent": 3.2, "memory_mb": 88, "memory_percent": 17.2, "replicas": 1}
 ```
 
-Request and latency fields are present but always `0` for now; request
-counts are in [usage](#get-accountusage).
-`GET /agents/{id}/metrics/stream?interval=10` streams them.
+The `window` query parameter is accepted and ignored. Request, error and
+latency fields are present but always `0`; request counts are in
+[usage](#get-accountusage).
+`GET /agents/{id}/metrics/stream?interval=10` streams them. The console
+polls the snapshot endpoint instead.
 
 ## Access keys
 
@@ -205,23 +235,56 @@ Revokes the key immediately. Returns `204`.
 ```
 
 `usage` is what's running now; `period` is metered since the first of the
-month (UTC).
+month (UTC). Metered usage is for display. It is not invoiced.
+
+## Billing
+
+| Endpoint | Auth | |
+|---|---|---|
+| `GET /billing` | JWT or API key | `{enabled, plan, subscription_status, has_billing_account}` |
+| `POST /billing/checkout` | Console session JWT, developer role | Returns `{url}` for Stripe Checkout |
+| `POST /billing/portal` | Console session JWT, developer role | Returns `{url}` for the Stripe customer portal |
+| `POST /billing/webhook` | Stripe signature | Not a client API |
+
+If `STRIPE_SECRET_KEY` or `STRIPE_PRICE_PRO` is unset, billing endpoints
+return `503 BILLING_NOT_CONFIGURED`.
 
 ## API keys
 
-These need a console session token, not an API key.
+These need a console session token to create a key. Listing and revoking
+require a signed-in user (JWT or API key).
 
 | Endpoint | |
 |---|---|
-| `POST /api-keys` `{"label"}` | Create; the raw key is only in this response. |
+| `POST /api-keys` `{"label"}` | Create; the raw key is only in this response. Requires a session JWT. |
 | `GET /api-keys` | List your keys. |
-| `DELETE /api-keys/{id}` | Revoke. |
+| `DELETE /api-keys/{id}` | Revoke. A `viewer` may revoke keys on their own account. |
+
+`scopes` may be stored and returned. Authorization uses the account
+role.
 
 ## Auth
 
 | Endpoint | |
 |---|---|
 | `GET /auth/registration` | `{"mode": "open" \| "invite" \| "closed"}` |
-| `POST /auth/register` `{"email", "password", "name", "invite_code"}` | Create an account; returns a session token. |
+| `POST /auth/register` `{"email", "password", "name", "invite_code"}` | Create an account; returns a session token. Password 8–72 characters. |
 | `POST /auth/login` `{"email", "password"}` | Returns a session token, valid for 60 minutes. |
 | `GET /auth/me` | The signed-in user. |
+
+There is no refresh-token or logout endpoint. Login and register are
+rate limited per IP.
+
+## Admin
+
+`/v1/admin/*` requires the `admin` role: invite codes, and user role and
+plan updates.
+
+## Health
+
+These are on the API host, not under `/v1`:
+
+| Endpoint | |
+|---|---|
+| `GET /healthz` | Process liveness |
+| `GET /readyz` | Database readiness |
