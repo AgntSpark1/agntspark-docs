@@ -1,7 +1,7 @@
 # Access Keys and Rate Limits
 
-Every agent's URL is on the public internet, and each request can spend your
-model provider's credits. Two controls decide who gets through.
+Every agent's URL is on the public internet, and each request can spend
+your model provider's credits. Two controls decide who gets through.
 
 ## Public and private agents
 
@@ -10,11 +10,13 @@ model provider's credits. Two controls decide who gets through.
 | `private` (default) | Only requests with `Authorization: Bearer agk_…`, where the key is one of this agent's access keys. |
 | `public` | Anyone with the URL. |
 
-Don't rely on the URL staying secret. Each agent's hostname appears in public
-certificate transparency logs as soon as its certificate is issued, and
-automated scanners start requesting new hostnames within minutes. Make an
-agent private whenever it spends your money or exposes anything you don't
-want public.
+Don't rely on the URL staying secret. With on-demand certificates, each
+agent's hostname appears in public certificate transparency logs as soon
+as its certificate is issued. Make an agent private whenever it spends
+your money or exposes anything you don't want public.
+
+The runtime container itself does not check access keys. The platform
+edge performs that check before proxying.
 
 ### In the console
 
@@ -56,13 +58,16 @@ curl -X POST https://support-k3v9qa.run.agntspark.com/invoke \
   -d '{"input": "Hello"}'
 ```
 
+The same header is required for `GET /health` and `GET /` on a private
+agent.
+
 Without a valid key the platform answers `401` with
 `WWW-Authenticate: Bearer`, before the request reaches your agent.
 
 ### Rotating a key
 
-Keys don't expire. To rotate one without downtime: create a new key, update
-your callers, then revoke the old one.
+Keys don't expire. To rotate one without downtime: create a new key,
+update your callers, then revoke the old one.
 
 ```bash
 curl -X DELETE https://agntapi.agntspark.com/v1/agents/agt_…/access-keys/<key id> \
@@ -72,8 +77,9 @@ curl -X DELETE https://agntapi.agntspark.com/v1/agents/agt_…/access-keys/<key 
 Revocation takes effect on the next request.
 
 !!! warning "Keys in browsers"
-    A key embedded in a web page or mobile app can be extracted. For a public
-    website, call your agent from your own backend and keep the key there.
+    A key embedded in a web page or mobile app can be extracted. For a
+    public website, call your agent from your own backend and keep the
+    key there.
 
 ## Rate limits
 
@@ -82,11 +88,14 @@ Two limits apply to every agent URL, public or private.
 | Limit | Default | What happens past it |
 |---|---|---|
 | **Per caller**: requests per minute from one IP address | 120, or the agent's `rate_limit_rpm` | `429` with `Retry-After` |
-| **Per agent**: requests per minute across all callers | Set by your plan (free: 300, pro: 3,000) | `429` with `Retry-After` |
+| **Per agent**: requests per minute across all callers | Set by your plan (Free: 300, Pro: 3,000) | `429` with `Retry-After` |
 
-Limits are counted in fixed one-minute windows. The per-caller limit is
+Limits are counted in fixed one-minute windows in gateway process
+memory. They reset if the gateway restarts. The per-caller limit is
 checked before the access key, so unauthorized callers can't use up your
 real callers' allowance.
+
+Admin accounts are exempt from the per-agent total.
 
 Set the per-caller limit in the console under **Access**, or:
 
@@ -99,9 +108,13 @@ curl -X PATCH https://agntapi.agntspark.com/v1/agents/agt_… \
 Send `"rate_limit_rpm": null` to go back to the default.
 
 !!! tip
-    If your backend calls the agent for many end users, all those requests
-    come from your backend's IP. Raise `rate_limit_rpm` accordingly, and
-    rate limit your own users in your backend.
+    If your backend calls the agent for many end users, all those
+    requests come from your backend's IP. Raise `rate_limit_rpm`
+    accordingly, and rate limit your own users in your backend.
+
+Login and registration on the gateway are limited separately (default 10
+attempts per IP per 300 seconds, Redis). If Redis is unavailable, those
+login limits fail open.
 
 ## Responses from the platform
 
